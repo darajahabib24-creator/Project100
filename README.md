@@ -82,3 +82,18 @@ and fetch are stubbed.
 Note: `tests/test_rdp_scan.py` and `tests/test_telegram_phone.py` are stale
 leftovers that import modules no longer present in the repository; they fail
 to import and are unrelated to the modules above.
+
+## Android app (prayer-times)
+
+`prayer-app/` is a native Android app (minSdk 26, targetSdk 34) built without
+Gradle: location-based prayer times, bundled per-prayer adhan recordings, an
+optional Surah al-Fatihah after each adhan, and a streaming browser for all 114
+surahs. See `prayer-app/README.md` for features, credits and build instructions.
+
+```bash
+cd prayer-app && ./build.sh     # writes dist/prayer-times.apk
+```
+
+The prebuilt APK is in `prayer-app/dist/prayer-times.apk` (SHA-256
+`a49ce8efcfe503162920c31f1b500e7b0c5dac809c05c5cc1bfd52a9888fef2e`).
+

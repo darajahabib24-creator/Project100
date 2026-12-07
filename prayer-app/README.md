@@ -1,0 +1,79 @@
+# Prayer Times (Android)
+
+A small offline-capable prayer app: location (GPS/network or manual coordinates),
+the five daily prayers, an adhan at each prayer, and a full Qur'an recitation
+browser. Built with the Android SDK build-tools directly (no Gradle).
+
+## Features
+
+- **Location** — GPS/network fix or manual decimal-degree coordinates, stored in
+  the app. Falls back to the last known location.
+- **Prayer times** — Fajr, sunrise, Dhuhr, Asr, sunset, Maghrib, Isha, calculated
+  on-device with the PrayTimes algorithm (no network needed). Calculation method,
+  Asr rule (Standard/Hanafi), high-latitude rule and Imsak offset are configurable.
+- **Adhan** — one bundled recording per prayer (`assets/athan/fajr.mp3` … `isha.mp3`)
+  played from a foreground service at the scheduled time, with a persistent
+  notification and a Stop action.
+- **Qur'an after the adhan** — optional; plays Surah al-Fatihah streamed from
+  `cdn.mp3quran.net` (Mishary Alafasy) when the adhan ends.
+- **Qur'an recitation** — browse all 114 surahs and stream them (Mishary Alafasy)
+  with play/pause and a seek bar. Internet is used only for this audio.
+- **Scheduling** — exact alarms when the OS allows them, otherwise allow-while-idle
+  alarms; re-armed on app open, settings change and device boot. Exact-alarm
+  settings can be enabled from Settings → app notification/alarm settings.
+- **Adhan preview** — play the next prayer's recording from the main screen.
+
+## Build
+
+Requirements: JDK 17+ (built with 25), Android SDK platform 34 and build-tools 35.0.0.
+
+```bash
+cd prayer-app
+export ANDROID_HOME=/path/to/android-sdk
+./build.sh
+```
+
+Output: `dist/prayer-times.apk` (about 9 MB, signed with a generated debug key).
+The build script creates `debug.keystore` on first run; keep it if you want
+rebuilds to keep the same signature (otherwise uninstall before installing a
+new build).
+
+If the SDK lives elsewhere, pass it explicitly:
+
+```bash
+ANDROID_HOME=$HOME/Android/Sdk ./build.sh
+```
+
+The build uses `aapt2 compile/link`, `javac`, `d8`, `zipalign` and `apksigner`.
+
+## Install / test
+
+```bash
+adb install -r dist/prayer-times.apk
+```
+
+The APK is minSdk 26, targetSdk 34. On Android 13+ grant notifications; on
+Android 12+ you can allow exact alarms (Settings → Apps → Prayer Times →
+Alarms & reminders → Allow) for on-time adhan.
+
+On first run choose “Use my location” or “Enter location manually”.
+
+## Audio credits
+
+The five adhan recordings are from **“Adhan Recordings from Doha, Qatar”**
+(Internet Archive, item `adhan.recordings.from.doha.qatar`), released under
+**Public Domain Mark 1.0**. They were converted to mono 96 kb/s MP3 for the app.
+
+Qur'an recitation is streamed from `cdn.mp3quran.net` (Mishary Alafasy); no audio
+files are bundled for it. The app does not use the internet for prayer times.
+
+## Verification
+
+The Java calculation was cross-checked against the `praytimes` Python package
+2.3.2 for four methods (MWL, ISNA, Egypt, Karachi) × three high-latitude modes
+× three locations (Cairo, London, Makkah) and three dates; all 96 time sets match
+to 0.0001 hours. The APK was built and verified with `aapt2` (package, SDK levels,
+permissions, launch activity) and `apksigner` (v2/v3 signature).
+
+Not run on a device/emulator in this environment — install with `adb` and test the
+first prayer (or use “Preview adhan”) before relying on the alarm.
