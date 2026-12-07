@@ -52,6 +52,8 @@ public class MainActivity extends Activity {
     private static final String KEY_QURAN_AFTER = "quran_after";
 
     private static final String[] PRAYERS = {"Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"};
+    /** Indices into PrayerTimes' {imsak, fajr, sunrise, dhuhr, asr, sunset, maghrib, isha} array. */
+    private static final int[] PRAYER_INDEX = {1, 3, 4, 6, 7};
     private static final String[] ATHAN_FILES = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
 
     private static final String[] METHOD_NAMES = {
@@ -345,7 +347,7 @@ public class MainActivity extends Activity {
 
         int idx = -1;
         for (int i = 0; i < 5; i++) {
-            if (today[i] > now + 1.0 / 1440.0) {
+            if (today[PRAYER_INDEX[i]] > now + 1.0 / 1440.0) {
                 idx = i;
                 break;
             }
@@ -366,9 +368,9 @@ public class MainActivity extends Activity {
         }
 
         nextLabel.setText("Next: " + PRAYERS[idx]);
-        nextTime.setText(formatHour(use[idx]));
+        nextTime.setText(formatHour(use[PRAYER_INDEX[idx]]));
         long trigger = epochFor(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1,
-                c.get(Calendar.DAY_OF_MONTH) + dayOffset, use[idx]);
+                c.get(Calendar.DAY_OF_MONTH) + dayOffset, use[PRAYER_INDEX[idx]]);
         nextCount.setText("in " + formatDuration(trigger - System.currentTimeMillis()));
     }
 
@@ -387,7 +389,7 @@ public class MainActivity extends Activity {
             name.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
             TextView time = new TextView(this);
-            time.setText(formatHour(today[i]));
+            time.setText(formatHour(today[PRAYER_INDEX[i]]));
             time.setTextSize(18);
 
             row.addView(name);

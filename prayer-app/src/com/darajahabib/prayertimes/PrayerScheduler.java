@@ -18,6 +18,8 @@ public final class PrayerScheduler {
     private static final String KEY_ASR = "asr";
     private static final String KEY_HL = "hl";
     private static final String KEY_IMSAK = "imsak";
+    /** Indices into the 8-value PrayerTimes array (imsak, fajr, sunrise, dhuhr, asr, sunset, maghrib, isha). */
+    private static final int[] PRAYER_INDEX = {1, 3, 4, 6, 7};
 
     private PrayerScheduler() {
     }
@@ -52,8 +54,8 @@ public final class PrayerScheduler {
         long nowMs = System.currentTimeMillis();
         boolean exact = Build.VERSION.SDK_INT >= 31 && am.canScheduleExactAlarms();
         for (int i = 0; i < 5; i++) {
-            long today = epoch(y, m, d, t0[i]);
-            long tomorrow = epoch(y, m, d + 1, t1[i]);
+            long today = epoch(y, m, d, t0[PRAYER_INDEX[i]]);
+            long tomorrow = epoch(y, m, d + 1, t1[PRAYER_INDEX[i]]);
             long target = today > nowMs + 60000 ? today : tomorrow;
             PendingIntent pi = pending(ctx, i);
             if (exact) {

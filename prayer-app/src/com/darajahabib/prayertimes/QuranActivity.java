@@ -92,51 +92,74 @@ public class QuranActivity extends Activity {
     }
 
     private void play(int index) {
-        try {
-            if (player != null) {
-                player.release();
-                player = null;
-            }
-            player = new MediaPlayer();
-            player.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build());
-            String url = "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/"
-                    + String.format(Locale.US, "%03d", index + 1) + ".mp3";
-            player.setDataSource(url);
-            player.prepareAsync();
-            player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
-                @Override
-                public void onPrepared(MediaPlayer mp) {
-                    mp.start();
-                    playPause.setText("Pause");
-                    seek.setMax(mp.getDuration());
-                    timeText.setText(format(mp.getCurrentPosition()) + " / " + format(mp.getDuration()));
-                }
-            });
-            player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-                @Override
-                public void onCompletion(MediaPlayer mp) {
-                    playPause.setText("Play");
-                    timeText.setText("Select a surah");
-                    seek.setProgress(0);
-                }
-            });
-            player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
-                @Override
-                public boolean onError(MediaPlayer mp, int what, int extra) {
-                    Toast.makeText(QuranActivity.this, "Could not play this surah", Toast.LENGTH_SHORT).show();
-                    playPause.setText("Play");
-                    return true;
-                }
-            });
-            playPause.setText("Pause");
-            timeText.setText("Loading…");
-        } catch (Exception e) {
-            Toast.makeText(this, "Could not play this surah", Toast.LENGTH_SHORT).show();
-            playPause.setText("Play");
+        if (player != null) {
+            player.release();
+            player = null;
         }
+        final MediaPlayer mp = new MediaPlayer();
+        player = mp;
+        mp.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build());
+        mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+            @Override
+            public void onPrepared(MediaPlayer mp) {
+                if (mp != player) return;
+                mp.start();
+                playPause.setText("Pause");
+                seek.setMax(mp.getDuration());
+                timeText.setText(format(mp.getCurrentPosition()) + " / " + format(mp.getDuration()));
+            }
+        });
+        mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            @Override
+            public void onCompletion(MediaPlayer mp) {
+                if (mp != player) return;
+                playPause.setText("Play");
+                timeText.setText("Select a surah");
+                seek.setProgress(0);
+            }
+        });
+        mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+            @Override
+            public boolean onError(MediaPlayer mp, int what, int extra) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(QuranActivity.this, "Could not play this surah", Toast.LENGTH_SHORT).show();
+                        playPause.setText("Play");
+                        timeText.setText("Select a surah");
+                    }
+                });
+                return true;
+            }
+        });
+
+        playPause.setEnabled(true);
+        playPause.setText("Pause");
+        timeText.setText("Loading…");
+
+        final String url = "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/"
+                + String.format(Locale.US, "%03d", index + 1) + ".mp3";
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    mp.setDataSource(url);
+                    mp.prepareAsync();
+                } catch (Exception e) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(QuranActivity.this, "Could not play this surah", Toast.LENGTH_SHORT).show();
+                            playPause.setText("Play");
+                            timeText.setText("Select a surah");
+                        }
+                    });
+                }
+            }
+        }).start();
     }
 
     private void togglePlay() {

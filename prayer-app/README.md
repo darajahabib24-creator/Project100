@@ -75,5 +75,13 @@ The Java calculation was cross-checked against the `praytimes` Python package
 to 0.0001 hours. The APK was built and verified with `aapt2` (package, SDK levels,
 permissions, launch activity) and `apksigner` (v2/v3 signature).
 
-Not run on a device/emulator in this environment — install with `adb` and test the
-first prayer (or use “Preview adhan”) before relying on the alarm.
+Exercise on an emulator (API 34, final APK): installed and launched; entered a
+manual location (Makkah) and saw the five times and next-prayer card; previewed
+an adhan (bundled MP3 started); opened the Qur'an screen and streamed Surah
+al-Fatihah (seek bar advanced). Finally set the emulator clock to just before
+Isha: the exact alarm fired, `AlarmReceiver` started `PrayerService`, the service
+went foreground (type 2 / mediaPlayback) with an "Adhan — Isha" notification,
+and after the recording finished the notification changed to "Qur'an / Surah
+al-Fatihah". This is what covers the alarm → receiver → service → notification
+path; the remaining untested part is audio output on physical hardware (the
+emulator's audio was not listened to).

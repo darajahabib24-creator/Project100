@@ -122,8 +122,6 @@ public class PrayerService extends Service {
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build());
-            mp.setDataSource(String.format(Locale.US, QURAN_URL, 1));
-            mp.prepareAsync();
             mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 @Override
                 public void onPrepared(MediaPlayer mp) {
@@ -147,6 +145,21 @@ public class PrayerService extends Service {
             });
             player = mp;
             updateNotification("Qur'an recitation", "Surah al-Fatihah");
+
+            final String url = String.format(Locale.US, QURAN_URL, 1);
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        mp.setDataSource(url);
+                        mp.prepareAsync();
+                    } catch (Exception e) {
+                        Log.w("PrayerService", "Quran stream failed", e);
+                        release(mp);
+                        stopAll();
+                    }
+                }
+            }).start();
         } catch (Exception e) {
             Log.w("PrayerService", "Quran playback failed", e);
             stopAll();
