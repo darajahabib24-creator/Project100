@@ -95,5 +95,5 @@ cd prayer-app && ./build.sh     # writes dist/prayer-times.apk
 ```
 
 The prebuilt APK is in `prayer-app/dist/prayer-times.apk` (SHA-256
-`1ce9e44c336cdf2a94ffe647c6b16a0aceed019eb0448a52203e19301fef91a3`).
+`91717a2711c4610e427a634bdb8042e2ed99b1d75619972e94303b37325fa4f0`).
 

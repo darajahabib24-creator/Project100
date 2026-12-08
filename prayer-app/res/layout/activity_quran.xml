@@ -21,8 +21,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="Qur'an recitation"
-            android:textSize="18sp"
+            android:text="Qur'an recitation \u2014 Abdullah Al-Johany"
+            android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -44,12 +44,27 @@
             android:layout_height="wrap_content"
             android:text="Play" />
 
+        <Button
+            android:id="@+id/btnFull"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Full Quran" />
+
         <SeekBar
             android:id="@+id/seek"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/statusText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingTop="4dp"
+        android:text="Abdullah Al-Johany"
+        android:textSize="12sp" />
 
     <TextView
         android:id="@+id/timeText"

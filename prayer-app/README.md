@@ -15,9 +15,11 @@ browser. Built with the Android SDK build-tools directly (no Gradle).
   played from a foreground service at the scheduled time, with a persistent
   notification and a Stop action.
 - **Qur'an after the adhan** — optional; plays Surah al-Fatihah streamed from
-  `cdn.mp3quran.net` (Mishary Alafasy) when the adhan ends.
-- **Qur'an recitation** — browse all 114 surahs and stream them (Mishary Alafasy)
-  with play/pause and a seek bar. Internet is used only for this audio.
+  `server13.mp3quran.net/jhn` (Abdullah Al-Johany) when the adhan ends.
+- **Qur'an recitation** — browse all 114 surahs and stream them (Abdullah
+  Al-Johany) with play/pause and a seek bar, or tap "Full Quran" to play all
+  114 surahs in order, moving to the next one automatically. Internet is used
+  only for this audio.
 - **Scheduling** — exact alarms when the OS allows them, otherwise allow-while-idle
   alarms; re-armed on app open, settings change and device boot. Exact-alarm
   settings can be enabled from Settings → app notification/alarm settings.
@@ -64,8 +66,9 @@ The five adhan recordings are from **“Adhan Recordings from Doha, Qatar”**
 (Internet Archive, item `adhan.recordings.from.doha.qatar`), released under
 **Public Domain Mark 1.0**. They were converted to mono 96 kb/s MP3 for the app.
 
-Qur'an recitation is streamed from `cdn.mp3quran.net` (Mishary Alafasy); no audio
-files are bundled for it. The app does not use the internet for prayer times.
+Qur'an recitation is streamed from `server13.mp3quran.net/jhn` (Abdullah
+Al-Johany); no audio files are bundled for it. The app does not use the internet
+for prayer times.
 
 ## Verification
 
@@ -84,4 +87,6 @@ went foreground (type 2 / mediaPlayback) with an "Adhan — Isha" notification,
 and after the recording finished the notification changed to "Qur'an / Surah
 al-Fatihah". This is what covers the alarm → receiver → service → notification
 path; the remaining untested part is audio output on physical hardware (the
-emulator's audio was not listened to).
+emulator's audio was not listened to). The Qur'an screen was exercised with
+this build: "Full Quran" started al-Faatiha, advanced automatically to
+al-Baqara (2/114) with the reciter label and the per-surah timer, and played.

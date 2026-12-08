@@ -32,7 +32,7 @@ public class PrayerService extends Service {
     private static final int NOTIF_ID = 1001;
     private static final String[] NAMES = {"Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"};
     private static final String[] ATHAN = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
-    private static final String QURAN_URL = "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/%03d.mp3";
+    private static final String QURAN_URL = "https://server13.mp3quran.net/jhn/%03d.mp3";
 
     private MediaPlayer player;
     private AssetFileDescriptor athanFd;

@@ -435,7 +435,7 @@ public class MainActivity extends Activity {
 
         TextView credit = new TextView(this);
         credit.setText("Adhan recordings: Internet Archive, Public Domain Mark 1.0.\n"
-                + "Qur'an audio streams from cdn.mp3quran.net (Mishary Alafasy).");
+                + "Qur'an audio streams from mp3quran.net (Abdullah Al-Johany).");
         credit.setTextSize(11);
         credit.setPadding(0, pad, 0, 0);
         root.addView(credit);

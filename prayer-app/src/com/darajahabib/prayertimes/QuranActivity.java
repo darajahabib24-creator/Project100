@@ -16,12 +16,22 @@ import android.widget.Toast;
 
 import java.util.Locale;
 
-/** Streams any surah from cdn.mp3quran.net (Mishary Alafasy). */
+/**
+ * Streams the Quran from mp3quran.net in Abdullah Al-Johany's recitation.
+ * "Full Quran" plays all 114 surahs in order and moves to the next one automatically.
+ */
 public class QuranActivity extends Activity {
+    private static final String BASE_URL = "https://server13.mp3quran.net/jhn/%03d.mp3";
+    private static final String RECITER = "Abdullah Al-Johany";
+    private static final int SURAH_COUNT = 114;
+
     private MediaPlayer player;
     private SeekBar seek;
     private TextView timeText;
+    private TextView statusText;
     private Button playPause;
+    private int current = -1;
+    private boolean fullMode = false;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     private final Runnable ticker = new Runnable() {
@@ -42,6 +52,7 @@ public class QuranActivity extends Activity {
 
         seek = findViewById(R.id.seek);
         timeText = findViewById(R.id.timeText);
+        statusText = findViewById(R.id.statusText);
         playPause = findViewById(R.id.btnPlayPause);
 
         ListView list = findViewById(R.id.list);
@@ -50,7 +61,7 @@ public class QuranActivity extends Activity {
         list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                play(position);
+                play(position, false);
             }
         });
 
@@ -58,6 +69,13 @@ public class QuranActivity extends Activity {
             @Override
             public void onClick(View v) {
                 togglePlay();
+            }
+        });
+
+        findViewById(R.id.btnFull).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                play(0, true);
             }
         });
 
@@ -88,10 +106,18 @@ public class QuranActivity extends Activity {
             }
         });
 
+        statusText.setText(RECITER + " \u2022 Select a surah");
         handler.postDelayed(ticker, 500);
     }
 
-    private void play(int index) {
+    /** Starts a surah. When autoAdvance is true (full-book mode), it plays the next surah on completion. */
+    private void play(final int index, final boolean autoAdvance) {
+        if (index < 0 || index >= SURAH_COUNT) {
+            return;
+        }
+        current = index;
+        fullMode = autoAdvance;
+
         if (player != null) {
             player.release();
             player = null;
@@ -105,43 +131,55 @@ public class QuranActivity extends Activity {
         mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override
             public void onPrepared(MediaPlayer mp) {
-                if (mp != player) return;
+                if (mp != QuranActivity.this.player) return;
                 mp.start();
                 playPause.setText("Pause");
                 seek.setMax(mp.getDuration());
                 timeText.setText(format(mp.getCurrentPosition()) + " / " + format(mp.getDuration()));
+                statusText.setText(bookLabel());
             }
         });
         mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
             @Override
             public void onCompletion(MediaPlayer mp) {
-                if (mp != player) return;
-                playPause.setText("Play");
-                timeText.setText("Select a surah");
-                seek.setProgress(0);
+                if (mp != QuranActivity.this.player) return;
+                if (fullMode && current >= 0 && current < SURAH_COUNT - 1) {
+                    play(current + 1, true);
+                } else if (fullMode) {
+                    finishFullBook();
+                } else {
+                    playPause.setText("Play");
+                    timeText.setText("Select a surah");
+                    statusText.setText(RECITER);
+                }
             }
         });
         mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
             @Override
             public boolean onError(MediaPlayer mp, int what, int extra) {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        Toast.makeText(QuranActivity.this, "Could not play this surah", Toast.LENGTH_SHORT).show();
-                        playPause.setText("Play");
-                        timeText.setText("Select a surah");
-                    }
-                });
+                if (mp != QuranActivity.this.player) return true;
+                if (fullMode && current >= 0 && current < SURAH_COUNT - 1) {
+                    play(current + 1, true); // skip a surah that failed to load
+                } else {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(QuranActivity.this, "Could not play this surah", Toast.LENGTH_SHORT).show();
+                            playPause.setText("Play");
+                            timeText.setText("Select a surah");
+                        }
+                    });
+                }
                 return true;
             }
         });
 
         playPause.setEnabled(true);
         playPause.setText("Pause");
-        timeText.setText("Loading…");
+        timeText.setText("Loading\u2026");
+        statusText.setText(bookLabel());
 
-        final String url = "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/"
-                + String.format(Locale.US, "%03d", index + 1) + ".mp3";
+        final String url = String.format(Locale.US, BASE_URL, index + 1);
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -152,6 +190,7 @@ public class QuranActivity extends Activity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
+                            if (mp != player) return;
                             Toast.makeText(QuranActivity.this, "Could not play this surah", Toast.LENGTH_SHORT).show();
                             playPause.setText("Play");
                             timeText.setText("Select a surah");
@@ -160,6 +199,22 @@ public class QuranActivity extends Activity {
                 }
             }
         }).start();
+    }
+
+    private void playFull() {
+        play(0, true);
+    }
+
+    private void finishFullBook() {
+        fullMode = false;
+        if (player != null) {
+            player.release();
+            player = null;
+        }
+        playPause.setEnabled(false);
+        playPause.setText("Play");
+        timeText.setText("Finished the full Quran");
+        statusText.setText(RECITER + " \u2022 " + SURAH_COUNT + "/" + SURAH_COUNT);
     }
 
     private void togglePlay() {
@@ -171,6 +226,13 @@ public class QuranActivity extends Activity {
             player.start();
             playPause.setText("Pause");
         }
+    }
+
+    private String bookLabel() {
+        if (fullMode) {
+            return RECITER + " \u2022 Full Quran " + (current + 1) + "/" + SURAH_COUNT;
+        }
+        return RECITER + " \u2022 Surah " + (current + 1) + "/" + SURAH_COUNT;
     }
 
     private static String format(int millis) {
