@@ -116,6 +116,7 @@ public class MainActivity extends Activity {
         Button btnLocation = findViewById(R.id.btnLocation);
         Button btnManual = findViewById(R.id.btnManual);
         Button btnQuran = findViewById(R.id.btnQuran);
+        Button btnReader = findViewById(R.id.btnReader);
         Button btnSettings = findViewById(R.id.btnSettings);
 
         btnLocation.setOnClickListener(new View.OnClickListener() {
@@ -149,6 +150,13 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, QuranActivity.class));
+            }
+        });
+
+        btnReader.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, ReaderActivity.class));
             }
         });
 

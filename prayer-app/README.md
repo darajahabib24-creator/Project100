@@ -1,8 +1,9 @@
 # Prayer Times (Android)
 
 A small offline-capable prayer app: location (GPS/network or manual coordinates),
-the five daily prayers, an adhan at each prayer, and a full Qur'an recitation
-browser. Built with the Android SDK build-tools directly (no Gradle).
+the five daily prayers, an adhan at each prayer, a full Qur'an recitation
+browser, and a page-by-page Quran reader. Built with the Android SDK
+build-tools directly (no Gradle).
 
 ## Features
 
@@ -20,6 +21,10 @@ browser. Built with the Android SDK build-tools directly (no Gradle).
   Al-Johany) with play/pause and a seek bar, or tap "Full Quran" to play all
   114 surahs in order, moving to the next one automatically. Internet is used
   only for this audio.
+- **Quran reader** — read all 604 mushaf pages page by page (Uthmani text in
+  Amiri), with zoom, Juz/Hizb jump menus, three colour themes, a page-number
+  jump, and optional auto recitation of the current surah. The text is bundled
+  offline; recitation is streamed from mp3quran.net (Abdullah Al-Johany).
 - **Scheduling** — exact alarms when the OS allows them, otherwise allow-while-idle
   alarms; re-armed on app open, settings change and device boot. Exact-alarm
   settings can be enabled from Settings → app notification/alarm settings.
@@ -70,6 +75,12 @@ Qur'an recitation is streamed from `server13.mp3quran.net/jhn` (Abdullah
 Al-Johany); no audio files are bundled for it. The app does not use the internet
 for prayer times.
 
+Reader text and metadata are derived from the **Quran Core Dataset** by
+Mirza Iqbal (CC BY 4.0, https://github.com/mjmirza/quran-dataset), which is
+built on Tanzil Uthmani text and structure (CC BY 3.0, https://tanzil.net);
+see `assets/quran/NOTICE.txt`. The reader font is **Amiri Regular** (SIL Open
+Font License 1.1, https://github.com/aliftype/amiri).
+
 ## Verification
 
 The Java calculation was cross-checked against the `praytimes` Python package
@@ -90,3 +101,7 @@ path; the remaining untested part is audio output on physical hardware (the
 emulator's audio was not listened to). The Qur'an screen was exercised with
 this build: "Full Quran" started al-Faatiha, advanced automatically to
 al-Baqara (2/114) with the reciter label and the per-surah timer, and played.
+The reader was exercised too: page 1 (al-Faatiha) → Next (al-Baqara) → typed
+page 582 (al-Naba, Juz 30 / Hizb 59), the "Juz 30" jump, auto recite switching
+to the current surah ("Reciting The Announcement"), zoom, and the
+Night/Sepia/Light themes (status-bar icons adapt to light themes).

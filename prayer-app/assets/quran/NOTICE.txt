@@ -1,0 +1,16 @@
+Quran text and page metadata
+============================
+Derived from the "Quran Core Dataset" by Mirza Iqbal (CC BY 4.0):
+https://github.com/mjmirza/quran-dataset
+
+The dataset's Arabic text is the Uthmani script from the Tanzil Project
+(CC BY 3.0), reviewed by Hafiz Husain Al Awjy and distributed through the
+King Fahd Glorious Quran Printing Complex. Structural metadata (juz, hizb,
+mushaf page) comes from Tanzil quran-data.xml (CC BY 3.0).
+
+The 604-page text was regrouped from the per-ayah metadata into one page-per-record file.
+
+Amiri font
+==========
+Amiri Regular, Copyright 2010-2022 The Amiri Project Authors, SIL Open Font License 1.1.
+https://github.com/aliftype/amiri

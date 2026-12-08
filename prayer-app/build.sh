@@ -13,7 +13,7 @@ mkdir -p "$DIST" "$BUILD/gen" "$BUILD/classes" "$BUILD/dex"
 rm -f "$BUILD/unsigned.apk" "$BUILD/aligned.apk" "$BUILD/dex/classes.dex"
 
 echo "[1/5] compiling resources and manifest"
-"$BT/aapt2" compile res/layout/activity_main.xml res/layout/activity_quran.xml res/values/arrays.xml res/drawable/ic_notification.xml \
+"$BT/aapt2" compile res/layout/activity_main.xml res/layout/activity_quran.xml res/layout/activity_reader.xml res/values/arrays.xml res/drawable/ic_notification.xml \
   -o "$BUILD/resources.zip"
 "$BT/aapt2" link -o "$BUILD/unsigned.apk" -I "$PLAT" \
   --manifest AndroidManifest.xml \
